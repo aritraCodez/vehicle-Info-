@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vehicle Details Lookup</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .result-card {
+        display: none;
+        margin-top: 20px;
+      }
+      .loading {
+        display: none;
+        text-align: center;
+        margin: 20px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container mt-5">
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="card">
+            <div class="card-header bg-primary text-white">
+              <h3 class="mb-0">Vehicle Details Lookup</h3>
+            </div>
+            <div class="card-body">
+              <form id="vehicleForm">
+                <div class="mb-3">
+                  <label for="license_plate" class="form-label"
+                    >Enter License Plate Number</label
+                  >
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="license_plate"
+                    name="license_plate"
+                    placeholder="e.g., MH46CE6708"
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary">Search</button>
+              </form>
+
+              <div class="loading">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Fetching vehicle details...</p>
+              </div>
+
+              <div class="result-card">
+                <div class="card">
+                  <div class="card-header bg-success text-white">
+                    Vehicle Information
+                  </div>
+                  <div class="card-body" id="resultBody">
+                    <!-- Results will be inserted here -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+      $(document).ready(function () {
+        $("#vehicleForm").on("submit", function (e) {
+          e.preventDefault();
+
+          $(".loading").show();
+          $(".result-card").hide();
+
+          $.ajax({
+            url: "/get_details",
+            method: "POST",
+            data: {
+              license_plate: $("#license_plate").val(),
+            },
+            success: function (response) {
+              $(".loading").hide();
+              if (response.success) {
+                let html =
+                  '<div class="table-responsive"><table class="table table-striped">';
+                for (let key in response.data) {
+                  html += `<tr>
+                                    <th>${key}</th>
+                                    <td>${response.data[key]}</td>
+                                </tr>`;
+                }
+                html += "</table></div>";
+                $("#resultBody").html(html);
+                $(".result-card").show();
+              } else {
+                $("#resultBody").html(
+                  `<div class="alert alert-danger">${response.error}</div>`
+                );
+                $(".result-card").show();
+              }
+            },
+            error: function () {
+              $(".loading").hide();
+              $("#resultBody").html(
+                '<div class="alert alert-danger">An error occurred while fetching the details.</div>'
+              );
+              $(".result-card").show();
+            },
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
